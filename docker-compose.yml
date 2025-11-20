@@ -1,0 +1,32 @@
+services:
+  web:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+      - sqlite_data:/app/db
+    environment:
+      - PYTHONUNBUFFERED=1
+      - DEBUG=True
+    command: >
+      sh -c "python manage.py migrate &&
+             python manage.py runserver 0.0.0.0:8000"
+
+  bot:
+    build: .
+    volumes:
+      - .:/app
+      - sqlite_data:/app/db
+    environment:
+      - PYTHONUNBUFFERED=1
+      - DEBUG=False
+    depends_on:
+      - web
+    command: >
+      sh -c "sleep 10 &&
+             python manage.py runbot"
+    restart: unless-stopped
+
+volumes:
+  sqlite_data:
